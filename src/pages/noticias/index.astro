@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { SITE } from '../../config';
+import { getNoticias } from '../../lib/utils';
+
+const noticias = await getNoticias();
+const descripcion = `Información, guías y posiciones de ${SITE.siteName} sobre el servicio del Metropolitano de ${SITE.city}.`;
+---
+
+<BaseLayout title="Noticias" description={descripcion}>
+  <PageHeader kicker="Sala de prensa" title="Noticias" lead={descripcion} />
+
+  <section class="container-pa py-14 md:py-20" aria-label="Listado de noticias">
+    {
+      noticias.length > 0 ? (
+        <ul class="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3" role="list">
+          {noticias.map((noticia) => (
+            <li>
+              <NewsCard noticia={noticia} headingLevel={2} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="text-lg text-ink-soft">Muy pronto publicaremos nuestras primeras noticias.</p>
+      )
+    }
+  </section>
+
+  <CtaBand />
+</BaseLayout>

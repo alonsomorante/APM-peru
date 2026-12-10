@@ -1,0 +1,20 @@
+---
+/**
+ * Nombre del movimiento con las iniciales de la sigla en dorado.
+ * Los lectores de pantalla leen el nombre completo, sin cortes.
+ * Ojo: la inicial y el resto de cada palabra van en la misma línea del
+ * código; un salto de línea entre ellos se mostraría como un espacio.
+ */
+import { SITE } from '../config';
+import { brandWords } from '../lib/utils';
+
+interface Props {
+  /** Clases para cada palabra (por ejemplo, "block lg:inline" para apilarlas). */
+  wordClass?: string;
+}
+
+const { wordClass } = Astro.props;
+const palabras = brandWords(SITE.siteName, SITE.shortName);
+---
+
+<span class="sr-only">{SITE.siteName}</span><span aria-hidden="true">{palabras.map((palabra, n) => <>{n > 0 && ' '}<span class={wordClass}>{palabra.lead && <span class="text-gold">{palabra.lead}</span>}{palabra.rest}</span></>)}</span>

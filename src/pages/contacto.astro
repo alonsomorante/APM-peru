@@ -1,0 +1,130 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { SITE } from '../config';
+import { getSocialLinks } from '../lib/utils';
+
+const redes = getSocialLinks();
+const descripcion = `¿Quieres sumarte, contarnos lo que viviste en el Metropolitano o coordinar con ${SITE.shortName}? Síguenos y escríbenos por nuestras redes.`;
+---
+
+<BaseLayout title="Contacto" description={descripcion}>
+  <PageHeader kicker="Hablemos" title="Contacto" lead={descripcion} />
+
+  <div class="container-pa py-16 md:py-24">
+    <ul class="grid gap-6 md:grid-cols-2" role="list">
+      <li class="on-dark flex flex-col rounded-sm bg-olive p-7 text-cream md:p-9">
+        <Icon name="chat" class="size-9 text-gold" />
+        <h2 class="mt-5 font-display text-[1.75rem] leading-tight font-extrabold [font-stretch:85%]">Canal de WhatsApp</h2>
+        <p class="mt-2 text-cream-soft">
+          Ahí publicamos alertas, convocatorias y avances. Está abierto a todas las personas usuarias del Metropolitano.
+        </p>
+        {
+          SITE.whatsappQr && (
+            <figure class="mt-6 hidden items-center gap-5 md:flex">
+              <img
+                class="size-36 shrink-0 rounded-md bg-white p-1.5"
+                src={SITE.whatsappQr}
+                alt={`Código QR para seguir el canal de WhatsApp de ${SITE.siteName}`}
+                width="720"
+                height="720"
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption class="text-sm text-cream-soft">Escanéalo con la cámara de tu celular.</figcaption>
+            </figure>
+          )
+        }
+        <a class="btn btn-primary btn-lg mt-6 self-start" href={SITE.whatsappUrl} data-qr="off">Abrir el canal</a>
+      </li>
+
+      <li class="flex flex-col rounded-sm border-2 border-ink bg-cream p-7 md:p-9">
+        <Icon name="link" class="size-9 text-ink" />
+        <h2 class="mt-5 font-display text-[1.75rem] leading-tight font-extrabold [font-stretch:85%]">Redes sociales</h2>
+        <p class="mt-2 text-ink-soft">Síguenos y escríbenos por mensaje directo.</p>
+        {
+          redes.length > 0 ? (
+            <ul class="mt-5 border-t border-line" role="list">
+              {redes.map((red) => (
+                <li class="border-b border-line">
+                  <a
+                    class="group flex min-h-12 items-center justify-between gap-4 py-3 font-display font-extrabold"
+                    href={red.href}
+                    rel="me noopener"
+                  >
+                    <span>
+                      {red.label}
+                      {red.handle && <span class="ml-2 font-sans font-normal text-ink-soft">{red.handle}</span>}
+                    </span>
+                    <Icon name="arrow-right" class="size-5 transition-transform group-hover:translate-x-1" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="mt-5 text-ink-soft">Muy pronto tendremos redes oficiales.</p>
+          )
+        }
+      </li>
+
+      {
+        SITE.email && (
+          <li class="flex flex-col rounded-sm border-2 border-ink bg-cream p-7 md:col-span-2 md:p-9">
+            <Icon name="mail" class="size-9 text-ink" />
+            <h2 class="mt-5 font-display text-[1.75rem] leading-tight font-extrabold [font-stretch:85%]">
+              Correo electrónico
+            </h2>
+            <p class="mt-2 text-ink-soft">Para consultas, propuestas y coordinaciones.</p>
+            <a
+              class="mt-6 font-display text-xl font-extrabold underline decoration-gold decoration-[0.15em] underline-offset-[0.25em] [overflow-wrap:anywhere] hover:decoration-ink md:text-2xl"
+              href={`mailto:${SITE.email}`}
+            >
+              {SITE.email}
+            </a>
+          </li>
+        )
+      }
+    </ul>
+
+    <aside class="mt-6 rounded-sm bg-paper p-7 md:p-9" aria-label="Prensa y organizaciones aliadas">
+      <p class="text-lg">
+        <strong class="font-display font-extrabold">Prensa y organizaciones aliadas.</strong>
+        También puedes escribirnos si eres de prensa o una organización aliada{
+          SITE.email ? ': usa el correo o un mensaje directo en nuestras redes.' : ': mándanos un mensaje directo en nuestras redes.'
+        }
+      </p>
+    </aside>
+
+    {
+      SITE.formEndpoint && (
+        <section class="mt-16 max-w-[40rem]" aria-labelledby="formulario-titulo">
+          <h2 id="formulario-titulo" class="h-section text-[2.25rem] md:text-[3rem]">
+            Escríbenos aquí
+          </h2>
+          <p class="mt-3 text-ink-soft">
+            Este formulario se envía a través de un servicio externo. No incluyas datos personales sensibles.
+          </p>
+          <form class="mt-8 grid gap-6" action={SITE.formEndpoint} method="post">
+            <div class="field">
+              <label for="contacto-nombre">Nombre</label>
+              <input id="contacto-nombre" name="nombre" type="text" autocomplete="name" required />
+            </div>
+            <div class="field">
+              <label for="contacto-correo">Correo electrónico</label>
+              <input id="contacto-correo" name="email" type="email" autocomplete="email" required />
+            </div>
+            <div class="field">
+              <label for="contacto-mensaje">Mensaje</label>
+              <textarea id="contacto-mensaje" name="mensaje" rows="6" required />
+            </div>
+            <input class="hidden" type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
+            <button class="btn btn-primary btn-lg justify-self-start" type="submit">
+              Enviar mensaje
+            </button>
+          </form>
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>

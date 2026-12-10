@@ -1,0 +1,67 @@
+---
+/**
+ * Tarjeta de noticia: imagen 16:9, fecha, título, bajada y autor.
+ * Toda la tarjeta es clicable; el enlace real (y su nombre accesible) es el título.
+ */
+import { SITE } from '../config';
+import { formatDate, getAutor, isoDate, noticiaUrl, type Noticia } from '../lib/utils';
+
+interface Props {
+  noticia: Noticia;
+  /** Nivel del título según la jerarquía de la página (2 en /noticias, 3 en la portada). */
+  headingLevel?: 2 | 3;
+  /** Variante grande y horizontal para la noticia principal de la portada. */
+  featured?: boolean;
+}
+
+const { noticia, headingLevel = 3, featured = false } = Astro.props;
+const { title, description, pubDate, cover, coverAlt, draft } = noticia.data;
+const autor = await getAutor(noticia);
+const Heading = headingLevel === 2 ? 'h2' : 'h3';
+---
+
+<article
+  class:list={[
+    'news-card group flex h-full flex-col',
+    featured && 'lg:grid lg:grid-cols-12 lg:items-center lg:gap-x-10',
+  ]}
+>
+  <div class:list={['news-card__media aspect-video overflow-hidden rounded-sm bg-olive', featured && 'lg:col-span-7']}>
+    {
+      cover ? (
+        <img
+          class="size-full object-cover"
+          src={cover}
+          alt={coverAlt ?? title}
+          width="1600"
+          height="900"
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        <div class="cover-fallback" aria-hidden="true">
+          {SITE.shortName}
+        </div>
+      )
+    }
+  </div>
+
+  <div class:list={['flex flex-1 flex-col pt-5', featured && 'lg:col-span-5 lg:pt-0']}>
+    <Heading
+      class:list={[
+        'order-2 mt-2 font-display font-extrabold text-ink [font-stretch:85%]',
+        featured ? 'text-[1.75rem] leading-[1.08] md:text-[2.25rem] lg:text-[2.5rem] md:leading-[1.02]' : 'text-[1.375rem] leading-[1.15]',
+      ]}
+    >
+      <a class="news-card__link" href={noticiaUrl(noticia.id)}>{title}</a>
+    </Heading>
+    <p class="order-1 flex flex-wrap items-center gap-2 font-display text-sm font-bold text-ink-soft tabular-nums">
+      <time datetime={isoDate(pubDate)}>{formatDate(pubDate)}</time>
+      {draft && <span class="badge-draft">Borrador</span>}
+    </p>
+    <p class:list={['order-3 mt-3 text-ink-soft', featured ? 'md:text-lg md:max-w-[42rem]' : 'line-clamp-3']}>{description}</p>
+    <p class="order-4 mt-auto pt-4 text-sm text-ink-soft">
+      Por <span class="font-bold text-ink">{autor.data.name}</span>
+    </p>
+  </div>
+</article>

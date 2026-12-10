@@ -1,0 +1,88 @@
+---
+/**
+ * Compartir por WhatsApp (enlace normal, funciona sin JavaScript) y
+ * "Copiar enlace" (requiere JavaScript; sin él, el botón no se muestra).
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  title: string;
+  /** URL absoluta de la noticia. */
+  url: string;
+}
+
+const { title, url } = Astro.props;
+const whatsappShare = `https://wa.me/?text=${encodeURIComponent(`${title}\n${url}`)}`;
+---
+
+<div class="border-y-2 border-ink py-6" data-share>
+  <p class="kicker" id="compartir-titulo">Comparte esta noticia</p>
+  <div class="mt-4 flex flex-wrap items-center gap-3" role="group" aria-labelledby="compartir-titulo">
+    <a class="btn btn-primary" href={whatsappShare} target="_blank" rel="noopener noreferrer">
+      <Icon name="chat" />
+      Compartir por WhatsApp<span class="sr-only"> (se abre en una pestaña nueva)</span>
+    </a>
+    <button type="button" class="copy-link btn btn-outline" data-copy-url={url}>
+      <Icon name="link" />
+      Copiar enlace
+    </button>
+    <p class="font-display text-[0.9375rem] font-extrabold" role="status" aria-live="polite" data-copy-status></p>
+  </div>
+</div>
+
+<script>
+  const FEEDBACK_MS = 2000;
+
+  // Respaldo para navegadores sin API del portapapeles o sin HTTPS.
+  function copyWithSelection(text: string): boolean {
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.setAttribute('readonly', '');
+    field.style.position = 'fixed';
+    field.style.top = '0';
+    field.style.left = '0';
+    field.style.opacity = '0';
+    document.body.append(field);
+    field.select();
+    field.setSelectionRange(0, text.length);
+    let copied = false;
+    try {
+      // execCommand está marcado como obsoleto, pero es el único método que
+      // funciona en navegadores antiguos o en páginas sin HTTPS.
+      const legacyDocument: { execCommand(command: string): boolean } = document;
+      copied = legacyDocument.execCommand('copy');
+    } catch {
+      copied = false;
+    }
+    field.remove();
+    return copied;
+  }
+
+  async function copyText(text: string): Promise<boolean> {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Si el navegador lo bloquea, se intenta con el método alternativo.
+      }
+    }
+    return copyWithSelection(text);
+  }
+
+  for (const share of document.querySelectorAll<HTMLElement>('[data-share]')) {
+    const button = share.querySelector<HTMLButtonElement>('[data-copy-url]');
+    const status = share.querySelector<HTMLElement>('[data-copy-status]');
+    if (!button || !status) continue;
+
+    let timer: number | undefined;
+    button.addEventListener('click', async () => {
+      const copied = await copyText(button.dataset.copyUrl ?? window.location.href);
+      status.textContent = copied ? '¡Copiado!' : 'No se pudo copiar. Copia la dirección desde el navegador.';
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        status.textContent = '';
+      }, FEEDBACK_MS);
+    });
+  }
+</script>

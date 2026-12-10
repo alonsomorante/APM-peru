@@ -1,0 +1,56 @@
+---
+import '../styles/global.css';
+import SEO, { type SEOProps } from '../components/SEO.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import WhatsAppDialog from '../components/WhatsAppDialog.astro';
+import { SITE } from '../config';
+
+type Props = SEOProps;
+
+// La paleta de src/config.ts se publica como variables CSS (ver styles/global.css).
+const colorVars = {
+  '--brand-olive': SITE.colors.olive,
+  '--brand-olive-soft': SITE.colors.oliveSoft,
+  '--brand-gold': SITE.colors.gold,
+  '--brand-cream': SITE.colors.cream,
+  '--brand-ink': SITE.colors.ink,
+};
+for (const [name, value] of Object.entries(colorVars)) {
+  if (!/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)) {
+    throw new Error(`El color ${name.replace('--brand-', '')} en src/config.ts debe ser hexadecimal (#RRGGBB). Valor: "${value}".`);
+  }
+}
+const brandCss = `:root{${Object.entries(colorVars)
+  .map(([name, value]) => `${name}:${value}`)
+  .join(';')}}`;
+---
+
+<!doctype html>
+<html lang={SITE.lang} class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      document.documentElement.classList.replace('no-js', 'js');
+    </script>
+    <SEO {...Astro.props} />
+    <meta name="theme-color" content={SITE.colors.olive} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.siteName} — Noticias`} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={brandCss} />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <Header />
+    <main id="contenido" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <WhatsAppDialog />
+  </body>
+</html>

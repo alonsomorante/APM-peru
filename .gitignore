@@ -1,0 +1,23 @@
+# Resultado del build
+dist/
+
+# Tipos generados por Astro
+.astro/
+
+# Dependencias
+node_modules/
+
+# Registros
+npm-debug.log*
+
+# Variables de entorno
+.env
+.env.*
+
+# Vercel CLI
+.vercel/
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.idea/

@@ -1,0 +1,111 @@
+---
+/**
+ * Ventana con el código QR del canal de WhatsApp.
+ * - En computadoras, los enlaces al canal (SITE.whatsappUrl) abren esta ventana
+ *   para escanear el QR con el celular.
+ * - En celulares y tablets, o sin JavaScript, los enlaces abren WhatsApp directamente.
+ * - Un enlace con data-qr="off" nunca abre la ventana.
+ */
+import { SITE } from '../config';
+import Icon from './Icon.astro';
+---
+
+{
+  SITE.whatsappQr && (
+    <dialog class="wa-dialog" aria-labelledby="wa-dialog-titulo" data-whatsapp-dialog data-url={SITE.whatsappUrl}>
+      <div class="on-dark">
+        <div class="hazard h-1.5" aria-hidden="true" />
+        <div class="p-6 sm:p-8">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="kicker text-gold">Canal de WhatsApp</p>
+              <h2 id="wa-dialog-titulo" class="h-section mt-2 text-[2.25rem] sm:text-[2.75rem]">
+                Escanea y síguenos
+              </h2>
+            </div>
+            <button
+              type="button"
+              class="-mt-1 -mr-2 grid size-11 shrink-0 place-items-center rounded-md text-cream hover:bg-olive-soft"
+              data-dialog-close
+            >
+              <Icon name="close" class="size-6" />
+              <span class="sr-only">Cerrar</span>
+            </button>
+          </div>
+          <p class="mt-3 text-cream-soft">
+            Abre la cámara de tu celular y apunta al código para seguir el canal de {SITE.siteName}.
+          </p>
+          <div class="mt-6 rounded-lg bg-white p-2">
+            <img
+              class="mx-auto w-full max-w-[16rem]"
+              src={SITE.whatsappQr}
+              alt={`Código QR para seguir el canal de WhatsApp de ${SITE.siteName}`}
+              width="720"
+              height="720"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <p class="mt-6 text-sm text-cream-soft">¿Usas WhatsApp en esta computadora?</p>
+          <a
+            class="btn btn-outline mt-2 w-full"
+            href={SITE.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-qr="off"
+          >
+            Abrir el canal
+            <span class="sr-only"> (se abre en una pestaña nueva)</span>
+          </a>
+        </div>
+      </div>
+    </dialog>
+  )
+}
+
+<script>
+  const dialog = document.querySelector('[data-whatsapp-dialog]');
+
+  if (dialog instanceof HTMLDialogElement && typeof dialog.showModal === 'function' && dialog.dataset.url) {
+    const channelUrl = new URL(dialog.dataset.url).href;
+    // Solo en pantallas medianas o grandes con mouse o trackpad (no en celulares).
+    const desktop = window.matchMedia('(min-width: 48rem) and (hover: hover) and (pointer: fine)');
+    let opener: HTMLElement | null = null;
+
+    const channelLinks = () =>
+      [...document.querySelectorAll<HTMLAnchorElement>('a[href]')].filter(
+        (link) => link.href === channelUrl && link.dataset.qr !== 'off' && !dialog.contains(link),
+      );
+
+    // Avisa a los lectores de pantalla que estos enlaces abren una ventana.
+    const markLinks = () => {
+      for (const link of channelLinks()) {
+        if (desktop.matches) link.setAttribute('aria-haspopup', 'dialog');
+        else link.removeAttribute('aria-haspopup');
+      }
+    };
+    markLinks();
+    desktop.addEventListener('change', markLinks);
+
+    document.addEventListener('click', (event) => {
+      if (!desktop.matches || event.defaultPrevented || event.button !== 0) return;
+      // Ctrl/Cmd/Shift + clic sigue abriendo el enlace en otra pestaña.
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      if (!(link instanceof HTMLAnchorElement) || !channelLinks().includes(link)) return;
+      event.preventDefault();
+      opener = link;
+      dialog.showModal();
+    });
+
+    // Cerrar con el botón o con un clic fuera de la ventana (Escape ya lo cierra el navegador).
+    dialog.querySelector('[data-dialog-close]')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      opener?.focus();
+      opener = null;
+    });
+  }
+</script>

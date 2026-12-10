@@ -1,0 +1,19 @@
+---
+/** Encabezado oscuro de las páginas internas (Noticias, Nosotros, Contacto). */
+interface Props {
+  kicker?: string;
+  title: string;
+  lead?: string;
+}
+
+const { kicker, title, lead } = Astro.props;
+---
+
+<header class="on-dark grain bg-olive text-cream">
+  <div class="container-pa py-14 md:py-20">
+    {kicker && <p class="kicker text-gold">{kicker}</p>}
+    <h1 class="h-poster mt-3 text-[3.5rem] sm:text-[4.5rem] md:text-[6rem]">{title}</h1>
+    {lead && <p class="mt-6 max-w-[42rem] text-lg text-cream-soft md:text-xl">{lead}</p>}
+    <slot />
+  </div>
+</header>

@@ -1,0 +1,74 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import { getNoticias, type Autor } from '../../lib/utils';
+
+export async function getStaticPaths() {
+  const autores = await getCollection('autores');
+  return autores.map((autor) => ({ params: { slug: autor.id }, props: { autor } }));
+}
+
+interface Props {
+  autor: Autor;
+}
+
+const { autor } = Astro.props;
+const { name, role, bio, avatar } = autor.data;
+const noticias = (await getNoticias()).filter((noticia) => noticia.data.author.id === autor.id);
+const initials = name
+  .split(/\s+/)
+  .filter((word) => /^\p{Lu}/u.test(word))
+  .slice(0, 2)
+  .map((word) => word[0])
+  .join('');
+---
+
+<BaseLayout title={name} description={bio}>
+  <header class="on-dark grain bg-olive text-cream">
+    <div class="container-pa flex flex-col gap-8 py-14 sm:flex-row sm:items-center sm:gap-10 md:py-20">
+      {
+        avatar ? (
+          <img
+            class="size-28 shrink-0 rounded-full object-cover ring-4 ring-gold md:size-36"
+            src={avatar}
+            alt={`Avatar de ${name}`}
+            width="144"
+            height="144"
+            decoding="async"
+          />
+        ) : (
+          <span
+            class="grid size-28 shrink-0 place-items-center rounded-full bg-gold font-display text-4xl font-black text-ink md:size-36"
+            aria-hidden="true"
+          >
+            {initials}
+          </span>
+        )
+      }
+      <div>
+        <p class="kicker text-gold">Autor</p>
+        <h1 class="h-article mt-3 text-[2.5rem] md:text-[3.75rem]">{name}</h1>
+        <p class="mt-2 font-display text-lg font-bold text-cream-soft">{role}</p>
+        <p class="mt-4 max-w-[42rem] text-lg">{bio}</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="container-pa py-14 md:py-20" aria-labelledby="noticias-autor">
+    <h2 id="noticias-autor" class="h-section text-[2.25rem] md:text-[3rem]">Noticias de {name}</h2>
+    {
+      noticias.length > 0 ? (
+        <ul class="mt-10 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3" role="list">
+          {noticias.map((noticia) => (
+            <li>
+              <NewsCard noticia={noticia} headingLevel={3} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="mt-6 text-lg text-ink-soft">Todavía no hay noticias publicadas.</p>
+      )
+    }
+  </section>
+</BaseLayout>

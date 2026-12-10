@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Alerta Pasajero Metropolitano</title>
+  <rect width="64" height="64" rx="14" fill="#1F1E14"/>
+  <g fill="#F2C200" fill-rule="evenodd">
+    <path d="M7 46l5.4-28h4.2L22 46h-4.8l-.97-5h-3.46l-.97 5zm6.54-9h1.92l-.96-5z"/>
+    <path d="M24.5 46V18H31a8.5 8.5 0 0 1 0 17h-1.7v11zm4.8-23.5v8h1.5a4 4 0 0 0 0-8z"/>
+    <path d="M42 46V18h4.6l2.9 11 2.9-11H57v28h-4.4V30.5L50.8 37h-2.6l-1.8-6.5V46z"/>
+  </g>
+  <rect x="7" y="51" width="50" height="3" rx="1.5" fill="#F2C200" opacity=".55"/>
+</svg>

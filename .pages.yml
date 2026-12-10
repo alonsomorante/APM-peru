@@ -1,0 +1,120 @@
+# Configuración OPCIONAL para Pages CMS (https://pagescms.org).
+# Permite editar noticias y autores desde un panel web conectado a GitHub.
+# No agrega dependencias ni cambia cómo se construye el sitio: cada cambio
+# guardado en el panel es un commit, y Vercel vuelve a publicar solo.
+
+media:
+  - name: noticias
+    label: Imágenes de noticias
+    input: public/images/noticias
+    output: /images/noticias
+    categories: [image]
+    rename: safe
+  - name: autores
+    label: Fotos de autores
+    input: public/images/autores
+    output: /images/autores
+    categories: [image]
+    rename: safe
+
+content:
+  - name: noticias
+    label: Noticias
+    type: collection
+    path: src/content/noticias
+    # El nombre del archivo define la dirección: /noticias/AAAA-MM-DD-titulo/
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [title, pubDate, draft]
+      primary: title
+      default:
+        sort: pubDate
+        order: desc
+    fields:
+      - name: title
+        label: Título
+        type: string
+        required: true
+      - name: description
+        label: Bajada
+        description: Resumen de una o dos líneas. Se muestra bajo el título, en las tarjetas y al compartir.
+        type: text
+        required: true
+      - name: pubDate
+        label: Fecha de publicación
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: updatedDate
+        label: Fecha de actualización (opcional)
+        type: date
+        default: ""
+        options:
+          format: yyyy-MM-dd
+      - name: author
+        label: Autor
+        type: reference
+        required: true
+        options:
+          collection: autores
+          label: "{fields.name}"
+          search: name
+      - name: cover
+        label: Portada
+        description: Imagen horizontal 16:9, idealmente de 1600 × 900 px.
+        type: image
+        options:
+          media: noticias
+      - name: coverAlt
+        label: Texto alternativo de la portada
+        description: Describe la imagen para quienes usan lectores de pantalla. **Obligatorio si hay portada.**
+        type: string
+      - name: tags
+        label: Etiquetas
+        type: string
+        list: true
+      - name: draft
+        label: Borrador
+        description: Si está activado, la noticia no se publica en el sitio.
+        type: boolean
+        default: false
+      - name: body
+        label: Contenido
+        description: 'Para el epígrafe de una imagen, en modo "Source" escribe: ![texto alternativo](/images/noticias/foto.jpg "Epígrafe")'
+        type: rich-text
+        options:
+          media: noticias
+
+  - name: autores
+    label: Autores
+    type: collection
+    path: src/content/autores
+    filename: "{primary}.md"
+    view:
+      fields: [name, role]
+      primary: name
+    fields:
+      - name: name
+        label: Nombre
+        type: string
+        required: true
+      - name: role
+        label: Cargo
+        type: string
+        required: true
+      - name: bio
+        label: Biografía breve
+        type: text
+        required: true
+      - name: avatar
+        label: Foto o avatar
+        description: Imagen cuadrada, idealmente de 400 × 400 px.
+        type: image
+        options:
+          media: autores
+
+settings:
+  content:
+    # Conserva en el frontmatter cualquier campo que no esté descrito arriba.
+    merge: true

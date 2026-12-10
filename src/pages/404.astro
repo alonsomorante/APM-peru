@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LedSign from '../components/LedSign.astro';
+---
+
+<BaseLayout title="Página no encontrada" description="La página que buscas no existe o cambió de dirección." noindex>
+  <section class="on-dark grain bg-olive text-cream">
+    <div class="container-pa grid items-center gap-12 py-16 md:py-24 lg:grid-cols-2">
+      <div>
+        <p class="kicker text-gold">Error 404</p>
+        <h1 class="h-poster mt-4 text-[3.5rem] sm:text-[4.5rem] md:text-[6rem]">Esta página no existe</h1>
+        <p class="mt-6 max-w-[34rem] text-lg text-cream-soft md:text-xl">
+          Puede que el enlace esté mal escrito o que la página haya cambiado de dirección. Te ayudamos a retomar la ruta.
+        </p>
+        <div class="mt-9 flex flex-wrap gap-3">
+          <a class="btn btn-primary btn-lg" href="/">Ir al inicio</a>
+          <a class="btn btn-outline btn-lg" href="/noticias/">Ver las noticias</a>
+        </div>
+      </div>
+      <LedSign class="w-full max-w-[34rem] lg:justify-self-end" top="Ruta 404" main="Fuera de servicio" />
+    </div>
+  </section>
+</BaseLayout>

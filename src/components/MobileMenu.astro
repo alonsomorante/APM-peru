@@ -1,0 +1,100 @@
+---
+/**
+ * Menú móvil: botón "Menú" + panel desplegable. Sin dependencias.
+ * Sin JavaScript el botón se oculta y la navegación del header queda visible
+ * (ver el bloque .no-js al final de styles/global.css).
+ */
+import { SITE } from '../config';
+import { ariaCurrent } from '../lib/utils';
+import Icon from './Icon.astro';
+
+const pathname = Astro.url.pathname;
+---
+
+<button
+  type="button"
+  class="menu-toggle inline-flex min-h-11 items-center gap-1 rounded-md border-2 border-line-dark px-2 font-display text-[0.75rem] font-extrabold tracking-[0.06em] text-cream uppercase hover:border-cream md:hidden"
+  aria-expanded="false"
+  aria-controls="menu-movil"
+  data-menu-toggle
+>
+  <Icon name="menu" class="icon-open size-6" />
+  <Icon name="close" class="icon-close size-6" />
+  <span class="max-[389px]:sr-only">Menú</span>
+</button>
+
+<div
+  id="menu-movil"
+  class="absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-line-dark bg-olive-soft shadow-[0_1.5rem_2.5rem_-1rem_rgb(0_0_0/0.6)] md:hidden"
+  data-menu-panel
+  hidden
+>
+  <nav class="container-pa pt-2 pb-6" aria-label="Principal">
+    <ul role="list">
+      {
+        SITE.nav.map((item) => (
+          <li class="border-b border-line-dark">
+            <a
+              class="flex min-h-14 items-center justify-between py-3 font-display text-[1.75rem] font-black uppercase no-underline [font-stretch:70%] [&[aria-current]]:text-gold"
+              href={item.href}
+              aria-current={ariaCurrent(pathname, item.href)}
+            >
+              {item.label}
+              <Icon name="arrow-right" class="size-6 text-gold" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <a class="btn btn-primary btn-lg mt-6 w-full" href={SITE.whatsappUrl}>
+      <Icon name="chat" />
+      Únete al WhatsApp
+    </a>
+  </nav>
+</div>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const panel = document.querySelector<HTMLElement>('[data-menu-panel]');
+  const header = toggle?.closest('header');
+
+  if (toggle && panel && header) {
+    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+    };
+
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
+
+    // Cerrar al navegar (también para anclas dentro de la misma página).
+    panel.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a')) setOpen(false);
+    });
+
+    // Escape cierra el menú y devuelve el foco al botón.
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    // Clic fuera del header.
+    document.addEventListener('click', (event) => {
+      if (isOpen() && event.target instanceof Node && !header.contains(event.target)) setOpen(false);
+    });
+
+    // Si el foco sale del menú con Tab, se cierra para no tapar el contenido.
+    header.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget;
+      if (isOpen() && next instanceof Node && !header.contains(next)) setOpen(false);
+    });
+
+    // Al pasar a pantalla de escritorio o al volver con "Atrás" (caché del navegador).
+    window.matchMedia('(min-width: 48rem)').addEventListener('change', (event) => {
+      if (event.matches) setOpen(false);
+    });
+    window.addEventListener('pageshow', () => setOpen(false));
+  }
+</script>

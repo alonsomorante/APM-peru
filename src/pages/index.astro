@@ -1,0 +1,143 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CtaBand from '../components/CtaBand.astro';
+import BrandName from '../components/BrandName.astro';
+import Icon from '../components/Icon.astro';
+import NewsCard from '../components/NewsCard.astro';
+import { SITE } from '../config';
+import { readImageSize } from '../lib/image-size.mjs';
+import { getNoticias, longestWord, splitEmphasis } from '../lib/utils';
+
+const noticias = (await getNoticias()).slice(0, 3);
+const [principal, ...secundarias] = noticias;
+
+// El titular se ajusta a la palabra más larga del nombre para no desbordar en celulares.
+const letrasPalabraLarga = longestWord(SITE.siteName);
+const lema = splitEmphasis(SITE.tagline);
+const exigencias = ['Seguridad', 'Dignidad', 'Accesibilidad', 'Transparencia'];
+
+// Imagen de la portada (src/config.ts). Sus medidas se leen del archivo en /public.
+const portada = SITE.heroImage.src
+  ? { ...SITE.heroImage, size: readImageSize(SITE.heroImage.src) }
+  : undefined;
+---
+
+<BaseLayout>
+  <section
+    class="on-dark grain relative isolate overflow-hidden bg-olive text-cream xl:flex xl:min-h-[44rem] xl:items-center"
+    aria-labelledby="portada-titulo"
+  >
+    <div class="container-pa pt-12 pb-10 md:pt-20 md:pb-14 xl:py-24">
+      <div class:list={[portada && 'xl:max-w-[40rem]']}>
+        <p class="kicker rise text-gold" style="--rise-order: 0">
+          Movimiento ciudadano · Usuarios del Metropolitano de {SITE.city}
+        </p>
+        <h1
+          id="portada-titulo"
+          class:list={['h-poster fit-title rise mt-5', portada && 'xl:text-[6rem]']}
+          style={`--rise-order: 1; --fit-chars: ${letrasPalabraLarga}`}
+        >
+          <BrandName wordClass={portada ? 'xl:block' : undefined} />
+        </h1>
+        <p
+          class="rise mt-7 font-display text-[1.75rem] leading-[1.08] font-extrabold [font-stretch:80%] md:text-[2.5rem]"
+          style="--rise-order: 2"
+        >
+          {
+            lema.map((tramo) =>
+              tramo.strong ? (
+                <strong class="inline-block -rotate-2 bg-gold px-[0.18em] font-black text-ink">{tramo.text}</strong>
+              ) : (
+                tramo.text
+              ),
+            )
+          }
+        </p>
+        <p class="rise mt-6 max-w-[42rem] text-lg text-cream-soft md:text-xl" style="--rise-order: 3">
+          Exigimos un Metropolitano seguro y digno, y debate público sobre la adenda que negocian la ATU y las
+          concesionarias.
+        </p>
+        <div class="rise mt-9 flex flex-wrap gap-3" style="--rise-order: 4">
+          <a class="btn btn-primary btn-lg" href={SITE.whatsappUrl}>
+            <Icon name="chat" />
+            Únete al WhatsApp
+          </a>
+          <a class="btn btn-outline btn-lg" href="/noticias/">Lee las noticias</a>
+        </div>
+      </div>
+    </div>
+
+    {
+      portada && (
+        <div class="hero-media">
+          <img
+            src={portada.src}
+            alt={portada.alt}
+            width={portada.size?.width}
+            height={portada.size?.height}
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </div>
+      )
+    }
+  </section>
+
+  <div class="demands" aria-hidden="true">
+    <div class="demands__track">
+      {[...exigencias, ...exigencias, ...exigencias].map((palabra) => <span>{palabra}</span>)}
+    </div>
+  </div>
+
+  <section class="container-pa py-16 md:py-24" aria-labelledby="ultimas-titulo">
+    <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+      <div>
+        <p class="kicker text-ink-soft">Lo último</p>
+        <h2 id="ultimas-titulo" class="h-section mt-2 text-[2.75rem] md:text-[4rem]">Últimas noticias</h2>
+      </div>
+      <a class="link-arrow" href="/noticias/">Ver todas las noticias</a>
+    </div>
+
+    {
+      principal ? (
+        <div class="mt-10 md:mt-12">
+          <NewsCard noticia={principal} featured />
+          {secundarias.length > 0 && (
+            <ul class="mt-12 grid gap-x-10 gap-y-12 border-t border-line pt-12 md:grid-cols-2" role="list">
+              {secundarias.map((noticia) => (
+                <li>
+                  <NewsCard noticia={noticia} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : (
+        <p class="mt-10 text-lg text-ink-soft">Muy pronto publicaremos nuestras primeras noticias.</p>
+      )
+    }
+  </section>
+
+  <section class="border-t border-line bg-paper" aria-labelledby="quienes-titulo">
+    <div class="container-pa grid gap-8 py-16 md:grid-cols-12 md:gap-12 md:py-24">
+      <div class="md:col-span-5">
+        <p class="kicker text-ink-soft">Nosotros</p>
+        <h2 id="quienes-titulo" class="h-section mt-2 text-[2.75rem] md:text-[4rem]">Quiénes somos</h2>
+      </div>
+      <div class="md:col-span-7">
+        <p class="font-display text-2xl leading-snug font-bold [font-stretch:90%] md:text-[1.875rem]">
+          {SITE.siteName} ({SITE.shortName}) es un movimiento apartidario de usuarias y usuarios del Metropolitano de
+          {SITE.city}.
+        </p>
+        <p class="mt-5 text-lg text-ink-soft">
+          Exigimos un servicio seguro, digno, accesible y con información transparente. Nos organizamos desde los
+          pasajeros: somos quienes viajamos, esperamos y sabemos lo que hay que cambiar.
+        </p>
+        <a class="link-arrow mt-8" href="/nosotros/">Conoce quiénes somos</a>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

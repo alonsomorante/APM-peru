@@ -1,0 +1,967 @@
+@import "tailwindcss";
+
+/* ──────────────────────────────────────────────────────────────────────
+   Fuentes alojadas en /public/fonts (licencia SIL Open Font License).
+   Archivo: títulos (variable en peso y ancho). Atkinson Hyperlegible Next:
+   texto (diseñada para máxima legibilidad).
+   ────────────────────────────────────────────────────────────────────── */
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 500 900;
+  font-stretch: 62% 100%;
+  font-display: swap;
+  src: url("/fonts/archivo-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 500 900;
+  font-stretch: 62% 100%;
+  font-display: swap;
+  src: url("/fonts/archivo-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/atkinson-next-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/atkinson-next-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/atkinson-next-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/atkinson-next-italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ──────────────────────────────────────────────────────────────────────
+   Paleta. Los 5 colores base (--brand-olive, --brand-gold, etc.) llegan
+   desde src/config.ts (ver BaseLayout.astro). Aquí se derivan los demás.
+   ────────────────────────────────────────────────────────────────────── */
+:root {
+  --brand-ink-soft: color-mix(in oklab, var(--brand-ink) 74%, var(--brand-cream));
+  --brand-cream-soft: color-mix(in oklab, var(--brand-cream) 80%, var(--brand-olive));
+  --brand-paper: color-mix(in oklab, var(--brand-ink) 5%, var(--brand-cream));
+  --brand-line: color-mix(in oklab, var(--brand-ink) 16%, var(--brand-cream));
+  --brand-line-dark: color-mix(in oklab, var(--brand-cream) 16%, var(--brand-olive));
+  --brand-led: color-mix(in oklab, var(--brand-ink) 70%, black);
+
+  --brand-font-display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --brand-font-sans: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --brand-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Flechas para enlaces (máscaras SVG: heredan el color del texto). */
+  --icon-arrow-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='square'%3E%3Cpath d='M4 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E");
+  --icon-arrow-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='square'%3E%3Cpath d='M20 12H6M11 6l-6 6 6 6'/%3E%3C/svg%3E");
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-black: #000;
+  --color-olive: var(--brand-olive);
+  --color-olive-soft: var(--brand-olive-soft);
+  --color-gold: var(--brand-gold);
+  --color-cream: var(--brand-cream);
+  --color-ink: var(--brand-ink);
+  --color-ink-soft: var(--brand-ink-soft);
+  --color-cream-soft: var(--brand-cream-soft);
+  --color-paper: var(--brand-paper);
+  --color-line: var(--brand-line);
+  --color-line-dark: var(--brand-line-dark);
+
+  --font-sans: var(--brand-font-sans);
+  --font-display: var(--brand-font-display);
+}
+
+/* ──────────────────────────────── Base ──────────────────────────────── */
+@layer base {
+  html {
+    /* Deja espacio para el header fijo al saltar a un ancla o al tabular. */
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background-color: var(--brand-ink);
+  }
+
+  body {
+    background-color: var(--brand-cream);
+    color: var(--brand-ink);
+    font-family: var(--brand-font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--brand-font-display);
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  figcaption,
+  blockquote {
+    text-wrap: pretty;
+  }
+
+  /* Foco visible: tinta sobre fondos claros, dorado sobre fondos oscuros (.on-dark). */
+  :focus-visible {
+    outline: 3px solid var(--focus-ring, var(--brand-ink));
+    outline-offset: 3px;
+  }
+
+  main:focus,
+  main:focus-visible {
+    outline: none;
+  }
+
+  ::selection {
+    background-color: var(--brand-gold);
+    color: var(--brand-ink);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Respeta "reducir movimiento": sin animaciones ni transiciones. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ───────────────────────────── Componentes ───────────────────────────── */
+@layer components {
+  .on-dark {
+    --focus-ring: var(--brand-gold);
+  }
+
+  .container-pa {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+
+    @media (width >= 48rem) {
+      padding-inline: 2rem;
+    }
+    @media (width >= 80rem) {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  .skip-link {
+    position: absolute;
+    top: 0.75rem;
+    left: 1rem;
+    z-index: 100;
+    padding: 0.75rem 1.1rem;
+    border-radius: 0.375rem;
+    background-color: var(--brand-gold);
+    color: var(--brand-ink);
+    font-family: var(--brand-font-display);
+    font-weight: 800;
+    text-decoration: none;
+    transform: translateY(-250%);
+
+    &:focus {
+      transform: none;
+      outline: 3px solid var(--brand-ink);
+      outline-offset: 2px;
+    }
+  }
+
+  /* Franja de alerta (diagonales dorado/tinta). */
+  .hazard {
+    background-image: repeating-linear-gradient(-45deg, var(--brand-gold) 0 0.625rem, var(--brand-ink) 0.625rem 1.25rem);
+  }
+
+  /* Textura de grano para los bloques oscuros. */
+  .grain {
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+      opacity: 0.07;
+    }
+  }
+
+  .kicker {
+    font-family: var(--brand-font-display);
+    font-size: 0.8125rem;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* Titulares */
+  .h-poster {
+    font-family: var(--brand-font-display);
+    font-weight: 900;
+    font-stretch: 62%;
+    line-height: 0.86;
+    letter-spacing: -0.005em;
+    text-transform: uppercase;
+    overflow-wrap: break-word;
+  }
+  /* Titular que se ajusta al ancho de la pantalla según su palabra más larga (--fit-chars).
+     0.53 em por letra = ancho medido de Archivo condensada (0.49) más un margen de seguridad. */
+  .fit-title {
+    font-size: min(7.5rem, calc((100vw - 2.5rem) / (var(--fit-chars, 10) * 0.53)));
+
+    @media (width >= 48rem) {
+      font-size: min(7.5rem, calc((100vw - 5rem) / (var(--fit-chars, 10) * 0.53)));
+    }
+  }
+  .h-section {
+    font-family: var(--brand-font-display);
+    font-weight: 900;
+    font-stretch: 70%;
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+  .h-article {
+    font-family: var(--brand-font-display);
+    font-weight: 800;
+    font-stretch: 85%;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+
+  /* Botones */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    padding: 0.75rem 1.25rem;
+    border: 2px solid transparent;
+    border-radius: 0.375rem;
+    font-family: var(--brand-font-display);
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color 160ms,
+      border-color 160ms,
+      color 160ms,
+      transform 160ms;
+
+    &:active {
+      transform: translateY(1px);
+    }
+    & svg {
+      width: 1.25em;
+      height: 1.25em;
+      flex: none;
+    }
+  }
+  .btn-sm {
+    min-height: 2.5rem;
+    padding: 0.5rem 0.95rem;
+    font-size: 0.9375rem;
+  }
+  .btn-lg {
+    min-height: 3.25rem;
+    padding: 0.95rem 1.6rem;
+    font-size: 1.0625rem;
+  }
+  .btn-primary {
+    background-color: var(--brand-gold);
+    color: var(--brand-ink);
+
+    &:hover {
+      background-color: color-mix(in oklab, var(--brand-gold) 72%, white);
+    }
+  }
+  .btn-outline {
+    border-color: currentColor;
+    background-color: transparent;
+    color: inherit;
+
+    &:hover {
+      border-color: var(--brand-ink);
+      background-color: var(--brand-ink);
+      color: var(--brand-cream);
+    }
+  }
+  .on-dark .btn-outline:hover {
+    border-color: var(--brand-cream);
+    background-color: var(--brand-cream);
+    color: var(--brand-ink);
+  }
+  .btn-ink {
+    background-color: var(--brand-ink);
+    color: var(--brand-gold);
+
+    &:hover {
+      background-color: var(--brand-olive-soft);
+    }
+  }
+
+  /* Enlace con flecha */
+  .link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--brand-font-display);
+    font-weight: 800;
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: var(--brand-gold);
+    text-decoration-thickness: 0.18em;
+    text-underline-offset: 0.3em;
+    transition: text-decoration-color 160ms;
+
+    &::after {
+      content: "";
+      width: 1.1em;
+      height: 1.1em;
+      flex: none;
+      background-color: currentColor;
+      mask: var(--icon-arrow-right) center / contain no-repeat;
+      transition: transform 160ms var(--brand-ease);
+    }
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+    &:hover::after {
+      transform: translateX(0.25rem);
+    }
+  }
+
+  /* Navegación principal */
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.85rem;
+    color: var(--brand-cream);
+    font-family: var(--brand-font-display);
+    font-size: 0.9375rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 0.2em;
+    text-underline-offset: 0.5em;
+    transition:
+      color 160ms,
+      text-decoration-color 160ms;
+
+    &:hover {
+      text-decoration-color: var(--brand-gold);
+    }
+    &[aria-current] {
+      color: var(--brand-gold);
+      text-decoration-color: var(--brand-gold);
+    }
+  }
+
+  .menu-toggle .icon-close {
+    display: none;
+  }
+  .menu-toggle[aria-expanded="true"] .icon-open {
+    display: none;
+  }
+  .menu-toggle[aria-expanded="true"] .icon-close {
+    display: block;
+  }
+
+  /* Tarjeta de noticia: todo el bloque es clicable, el enlace es el título. */
+  .news-card {
+    position: relative;
+  }
+  .news-card__link {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 0.12em;
+    text-underline-offset: 0.16em;
+    transition: text-decoration-color 160ms;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+  }
+  .news-card:hover .news-card__link {
+    text-decoration-color: var(--brand-gold);
+  }
+  @supports selector(:has(*)) {
+    .news-card__link:focus-visible {
+      outline: none;
+    }
+    .news-card:has(.news-card__link:focus-visible) {
+      outline: 3px solid var(--focus-ring, var(--brand-ink));
+      outline-offset: 0.5rem;
+    }
+  }
+  .news-card__media img {
+    transition: transform 600ms var(--brand-ease);
+  }
+  .news-card:hover .news-card__media img {
+    transform: scale(1.035);
+  }
+
+  /* Portada de reemplazo cuando una noticia no tiene imagen. */
+  .cover-fallback {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    background-color: var(--brand-olive);
+    background-image: repeating-linear-gradient(-45deg, color-mix(in oklab, var(--brand-gold) 16%, transparent) 0 1rem, transparent 1rem 2rem);
+    color: var(--brand-gold);
+    font-family: var(--brand-font-display);
+    font-size: 3rem;
+    font-weight: 900;
+    font-stretch: 62%;
+  }
+
+  /* Imagen de la portada: banda bajo los botones hasta 1279 px;
+     desde 1280 px, a la derecha del titular. */
+  .hero-media {
+    position: relative;
+    margin-top: -0.5rem;
+
+    & img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      object-position: 72% 50%;
+    }
+    /* Funde el borde superior con el fondo oliva. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(to bottom, var(--brand-olive), color-mix(in oklab, var(--brand-olive) 0%, transparent) 32%);
+    }
+
+    @media (width >= 48rem) {
+      & img {
+        aspect-ratio: 2 / 1;
+      }
+    }
+
+    @media (width >= 80rem) {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      /* Empieza justo antes de donde termina la columna de texto (ver los max-w del hero). */
+      left: calc((100% - 76rem) / 2 + 38.5rem);
+      z-index: -2;
+      margin: 0;
+
+      & img {
+        height: 100%;
+        aspect-ratio: auto;
+        object-position: 88% 50%;
+      }
+      /* Borde izquierdo en oliva sólido y fundido hacia la escena. */
+      &::after {
+        background:
+          linear-gradient(
+            90deg,
+            var(--brand-olive) 0,
+            var(--brand-olive) 4rem,
+            color-mix(in oklab, var(--brand-olive) 55%, transparent) 9rem,
+            color-mix(in oklab, var(--brand-olive) 0%, transparent) 16rem
+          ),
+          linear-gradient(to top, color-mix(in oklab, var(--brand-olive) 50%, transparent), color-mix(in oklab, var(--brand-olive) 0%, transparent) 26%);
+      }
+    }
+  }
+
+  .badge-draft {
+    display: inline-block;
+    padding: 0.1rem 0.5rem;
+    border-radius: 0.25rem;
+    background-color: var(--brand-ink);
+    color: var(--brand-gold);
+    font-family: var(--brand-font-display);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Letrero LED de bus (decorativo) */
+  .led {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.25rem 1.5rem 1.5rem;
+    border: 3px solid var(--brand-olive-soft);
+    border-radius: 1rem;
+    background-color: var(--brand-led);
+    background-image: radial-gradient(circle, color-mix(in oklab, var(--brand-gold) 11%, transparent) 1px, transparent 1.5px);
+    background-size: 6px 6px;
+    box-shadow:
+      inset 0 0 2.5rem rgb(0 0 0 / 0.65),
+      0 1.5rem 3rem -1.5rem rgb(0 0 0 / 0.75);
+    color: var(--brand-gold);
+  }
+  .led__top {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--brand-font-display);
+    font-size: 1rem;
+    font-weight: 800;
+    font-stretch: 75%;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-shadow: 0 0 0.6rem color-mix(in oklab, var(--brand-gold) 55%, transparent);
+  }
+  .led__badge {
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.3rem;
+    background-color: var(--brand-gold);
+    color: var(--brand-ink);
+    letter-spacing: 0.04em;
+    text-shadow: none;
+    box-shadow: 0 0 0.9rem color-mix(in oklab, var(--brand-gold) 45%, transparent);
+  }
+  .led__main {
+    font-family: var(--brand-font-display);
+    font-size: clamp(3.25rem, 15vw, 6.25rem);
+    font-weight: 900;
+    font-stretch: 62%;
+    line-height: 0.95;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+    background-image: radial-gradient(circle, var(--brand-gold) 1.75px, transparent 2.25px);
+    background-size: 6px 6px;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 0.4rem color-mix(in oklab, var(--brand-gold) 45%, transparent));
+  }
+  @media (forced-colors: active) {
+    .led__main {
+      background: none;
+      color: CanvasText;
+    }
+  }
+
+  /* Franja con las exigencias (decorativa, estática). */
+  .demands {
+    overflow: hidden;
+    background-color: var(--brand-gold);
+    color: var(--brand-ink);
+  }
+  .demands__track {
+    display: flex;
+    gap: 1.75rem;
+    width: max-content;
+    padding-block: 0.85rem;
+    font-family: var(--brand-font-display);
+    font-size: 1.375rem;
+    font-weight: 900;
+    font-stretch: 70%;
+    letter-spacing: 0.03em;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+
+    & > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.75rem;
+    }
+    & > span::after {
+      content: "";
+      width: 0.55rem;
+      height: 0.55rem;
+      background-color: currentColor;
+      transform: rotate(45deg);
+    }
+  }
+
+  /* Ventana del QR de WhatsApp (<dialog>). */
+  .wa-dialog {
+    width: min(26rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    border: 0;
+    border-radius: 1rem;
+    background-color: var(--brand-olive);
+    color: var(--brand-cream);
+    box-shadow: 0 2rem 4rem -1rem rgb(0 0 0 / 0.6);
+
+    &::backdrop {
+      background-color: rgb(20 19 16 / 0.78);
+    }
+  }
+
+  /* Lista tipo "línea de ruta" (consensos). */
+  .route {
+    margin: 0;
+    padding: 0;
+    list-style-type: "\200B"; /* sin viñeta, pero conserva la semántica de lista en Safari */
+    counter-reset: paso;
+
+    & > li {
+      position: relative;
+      min-height: 3rem;
+      padding: 0 0 2.5rem 4.5rem;
+      counter-increment: paso;
+    }
+    & > li::before {
+      content: counter(paso);
+      content: counter(paso) / "";
+      position: absolute;
+      top: -0.3rem;
+      left: 0;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      width: 3rem;
+      height: 3rem;
+      border-radius: 999px;
+      background-color: var(--brand-gold);
+      color: var(--brand-ink);
+      font-family: var(--brand-font-display);
+      font-size: 1.375rem;
+      font-weight: 900;
+      box-shadow: 0 0 0 0.4rem var(--route-bg, var(--brand-olive));
+    }
+    & > li::after {
+      content: "";
+      position: absolute;
+      top: 2.7rem;
+      bottom: -0.3rem;
+      left: calc(1.5rem - 2px);
+      width: 4px;
+      background-image: repeating-linear-gradient(to bottom, var(--brand-gold) 0 0.6rem, transparent 0.6rem 1rem);
+    }
+    & > li:last-child {
+      padding-bottom: 0;
+    }
+    & > li:last-child::after {
+      content: none;
+    }
+  }
+
+  /* ─────────────── Cuerpo de las noticias (Markdown) ─────────────── */
+  .prose-pa {
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    overflow-wrap: break-word;
+
+    @media (width >= 48rem) {
+      font-size: 1.1875rem;
+    }
+
+    & > * + * {
+      margin-top: 1.25em;
+    }
+
+    & h2 {
+      margin-top: 2.2em;
+      font-size: 1.65em;
+      font-weight: 800;
+      font-stretch: 85%;
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+    }
+    & h2::before {
+      content: "";
+      display: block;
+      width: 2.75rem;
+      height: 0.3rem;
+      margin-bottom: 0.85rem;
+      background-color: var(--brand-gold);
+    }
+    & h3 {
+      margin-top: 1.8em;
+      font-size: 1.25em;
+      font-weight: 800;
+      font-stretch: 90%;
+      line-height: 1.2;
+    }
+    & h2 + *,
+    & h3 + * {
+      margin-top: 0.6em;
+    }
+
+    & strong {
+      font-weight: 700;
+    }
+
+    & a {
+      font-weight: 700;
+      color: var(--brand-ink);
+      text-decoration-line: underline;
+      text-decoration-color: var(--brand-gold);
+      text-decoration-thickness: 0.17em;
+      text-underline-offset: 0.2em;
+      transition:
+        background-color 160ms,
+        text-decoration-color 160ms;
+    }
+    & a:hover {
+      background-color: color-mix(in oklab, var(--brand-gold) 32%, transparent);
+      text-decoration-color: var(--brand-ink);
+    }
+
+    & blockquote {
+      margin-block: 2em;
+      padding: 0.2em 0 0.2em 1.25em;
+      border-left: 0.375rem solid var(--brand-gold);
+      font-family: var(--brand-font-display);
+      font-size: 1.3em;
+      font-weight: 700;
+      font-stretch: 90%;
+      line-height: 1.35;
+
+      & > * + * {
+        margin-top: 0.6em;
+      }
+    }
+
+    & ul,
+    & ol {
+      padding-left: 0;
+      list-style-type: "\200B";
+    }
+    & li {
+      position: relative;
+      padding-left: 2.25rem;
+    }
+    & li + li {
+      margin-top: 0.6em;
+    }
+    & li > ul,
+    & li > ol {
+      margin-top: 0.6em;
+    }
+    & ul > li::before {
+      content: "";
+      position: absolute;
+      top: 0.62em;
+      left: 0.5rem;
+      width: 0.6rem;
+      height: 0.6rem;
+      border: 2px solid var(--brand-ink);
+      background-color: var(--brand-gold);
+    }
+    & ol {
+      counter-reset: item;
+    }
+    & ol > li {
+      padding-left: 2.6rem;
+      counter-increment: item;
+    }
+    & ol > li::before {
+      content: counter(item);
+      content: counter(item) / "";
+      position: absolute;
+      top: 0.2em;
+      left: 0;
+      display: grid;
+      place-items: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 999px;
+      background-color: var(--brand-gold);
+      color: var(--brand-ink);
+      font-family: var(--brand-font-display);
+      font-size: 0.85rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    & figure {
+      margin-block: 2.25em;
+    }
+    & img {
+      width: 100%;
+      height: auto;
+      border-radius: 0.25rem;
+      background-color: var(--brand-paper);
+    }
+    & figcaption {
+      margin-top: 0.75rem;
+      padding-left: 0.85rem;
+      border-left: 3px solid var(--brand-gold);
+      color: var(--brand-ink-soft);
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+
+    & hr {
+      height: 0.375rem;
+      margin-block: 2.5em;
+      border: 0;
+      background-image: repeating-linear-gradient(-45deg, var(--brand-gold) 0 0.5rem, var(--brand-ink) 0.5rem 1rem);
+    }
+
+    & code {
+      padding: 0.1em 0.35em;
+      border-radius: 0.25rem;
+      background-color: var(--brand-paper);
+      font-size: 0.9em;
+    }
+
+    & table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9em;
+    }
+    & th,
+    & td {
+      padding: 0.6em 0.75em;
+      border-bottom: 1px solid var(--brand-line);
+      text-align: left;
+      vertical-align: top;
+    }
+    & th {
+      font-family: var(--brand-font-display);
+      font-weight: 800;
+    }
+  }
+
+  /* Formulario de contacto (solo si hay formEndpoint en src/config.ts). */
+  .field {
+    display: grid;
+    gap: 0.4rem;
+
+    & label {
+      font-family: var(--brand-font-display);
+      font-weight: 800;
+    }
+    & input,
+    & textarea {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      border: 2px solid var(--brand-ink);
+      border-radius: 0.375rem;
+      background-color: #fff;
+      color: var(--brand-ink);
+      font: inherit;
+    }
+  }
+}
+
+/* Animaciones de entrada: solo si la persona no pidió reducir el movimiento. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes led-wipe {
+  from {
+    clip-path: inset(-1rem 100% -1rem -1rem);
+  }
+  to {
+    clip-path: inset(-1rem -1rem -1rem -1rem);
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wa-dialog[open] {
+    animation: dialog-in 220ms var(--brand-ease);
+  }
+  .rise {
+    animation: rise 700ms var(--brand-ease) both;
+    animation-delay: calc(var(--rise-order, 0) * 90ms);
+  }
+  .led__main {
+    animation: led-wipe 900ms steps(14, end) 500ms both;
+  }
+}
+
+/* Sin JavaScript: se ocultan el botón del menú y "Copiar enlace";
+   en pantallas pequeñas la navegación pasa a una segunda fila del header. */
+.no-js .menu-toggle,
+.no-js .copy-link {
+  display: none;
+}
+@media (width < 48rem) {
+  .no-js .primary-nav {
+    display: block;
+    flex-basis: 100%;
+    order: 10;
+    margin-inline: -0.5rem;
+  }
+  .no-js .primary-nav .nav-link {
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
+    letter-spacing: 0.06em;
+  }
+}

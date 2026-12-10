@@ -1,0 +1,50 @@
+---
+/** Caja de autor al final de cada noticia, enlazada a su archivo de noticias. */
+import { autorUrl, type Autor } from '../lib/utils';
+
+interface Props {
+  autor: Autor;
+}
+
+const { autor } = Astro.props;
+const { name, role, bio, avatar } = autor.data;
+const href = autorUrl(autor.id);
+const initials = name
+  .split(/\s+/)
+  .filter((word) => /^\p{Lu}/u.test(word))
+  .slice(0, 2)
+  .map((word) => word[0])
+  .join('');
+---
+
+<aside class="flex flex-col gap-5 rounded-sm border-t-4 border-ink bg-paper p-6 sm:flex-row sm:p-8" aria-label="Sobre quien escribe">
+  {
+    avatar ? (
+      <img
+        class="size-20 shrink-0 rounded-full object-cover ring-4 ring-gold sm:size-24"
+        src={avatar}
+        alt={`Avatar de ${name}`}
+        width="96"
+        height="96"
+        loading="lazy"
+        decoding="async"
+      />
+    ) : (
+      <span
+        class="grid size-20 shrink-0 place-items-center rounded-full bg-olive font-display text-2xl font-black text-gold sm:size-24"
+        aria-hidden="true"
+      >
+        {initials}
+      </span>
+    )
+  }
+  <div>
+    <p class="kicker text-ink-soft">Escrito por</p>
+    <p class="mt-1.5 font-display text-2xl leading-tight font-extrabold [font-stretch:85%]">
+      <a class="underline decoration-gold decoration-[0.14em] underline-offset-[0.2em] hover:decoration-ink" href={href}>{name}</a>
+    </p>
+    <p class="mt-1 font-display text-[0.9375rem] font-bold text-ink-soft">{role}</p>
+    <p class="mt-3 text-[1rem]">{bio}</p>
+    <a class="link-arrow mt-4 text-[0.9375rem]" href={href}>Ver todas sus noticias</a>
+  </div>
+</aside>

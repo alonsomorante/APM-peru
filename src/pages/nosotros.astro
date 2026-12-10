@@ -1,0 +1,113 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CtaBand from '../components/CtaBand.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { SITE } from '../config';
+
+// Textos de la página. Edítalos aquí; el nombre y la ciudad salen de src/config.ts.
+const intro = `${SITE.siteName} (${SITE.shortName}) es un movimiento ciudadano y apartidario de usuarias y usuarios del Metropolitano de ${SITE.city}. Exigimos un servicio seguro, digno, accesible y con información transparente. Nos organizamos desde los pasajeros.`;
+
+const mision =
+  'Organizar a las personas usuarias del Metropolitano para exigir, con información y por las vías que la ley reconoce, un transporte público seguro, digno, accesible y transparente.';
+
+const vision = `Una ${SITE.city} donde el transporte público se planifica con la dignidad humana como prioridad y donde las decisiones sobre el servicio se toman de cara a la ciudadanía.`;
+
+const consensos = [
+  'No queremos parches ni medidas provisionales; exigimos cambios profundos y una mejor planificación del transporte de Lima, con la dignidad humana como prioridad.',
+  'Si se firma una adenda estructural entre la ATU y las concesionarias, el debate debe ser abierto a la ciudadanía; exigimos información sobre el proyecto de adenda y reuniones con la ATU.',
+  'Campaña ciudadana para visibilizar la problemática y fomentar el uso del Libro de Reclamaciones Virtual de la ATU.',
+  'Pediremos la atención de la problemática a otras entidades: Congreso, Tribunal Constitucional, Contraloría, MEF, Defensoría del Pueblo y municipios.',
+  'Convocaremos a aliados con experiencia en transporte y desarrollo sostenible.',
+];
+
+const exigencias = [
+  {
+    titulo: 'Un servicio seguro',
+    texto:
+      'Buses y estaciones en buen estado, con mantenimiento oportuno y condiciones que protejan a quienes viajan y a quienes trabajan en el sistema.',
+  },
+  {
+    titulo: 'Un trato digno',
+    texto:
+      'Frecuencias y capacidad suficientes para no viajar hacinados ni esperar sin información. La dignidad humana tiene que ser la prioridad.',
+  },
+  {
+    titulo: 'Accesibilidad para todas las personas',
+    texto:
+      'Estaciones, buses e información pensados para personas con discapacidad, personas mayores, gestantes y quienes viajan con niñas y niños.',
+  },
+  {
+    titulo: 'Información transparente',
+    texto:
+      'Acceso público a los contratos de concesión, a sus adendas y a la información necesaria para evaluar cómo funciona el servicio.',
+  },
+  {
+    titulo: 'Debate abierto sobre la adenda',
+    texto:
+      'Si la ATU y las concesionarias firman una adenda estructural, la ciudadanía debe conocer el proyecto y opinar antes, con reuniones abiertas con la ATU.',
+  },
+  {
+    titulo: 'Reclamos que se atienden',
+    texto:
+      'Respuesta oportuna a cada reclamo del Libro de Reclamaciones y rendición de cuentas sobre cómo se usan para mejorar el servicio.',
+  },
+];
+---
+
+<BaseLayout title="Quiénes somos" description={intro}>
+  <PageHeader kicker="Nosotros" title="Quiénes somos" lead={intro} />
+
+  <section class="container-pa grid gap-12 py-16 md:grid-cols-2 md:gap-16 md:py-24" aria-label="Misión y visión">
+    <div>
+      <p class="kicker text-ink-soft">Lo que hacemos</p>
+      <h2 class="h-section mt-2 text-[2.5rem] md:text-[3.25rem]">Misión</h2>
+      <p class="mt-5 text-xl leading-relaxed">{mision}</p>
+    </div>
+    <div>
+      <p class="kicker text-ink-soft">Hacia dónde vamos</p>
+      <h2 class="h-section mt-2 text-[2.5rem] md:text-[3.25rem]">Visión</h2>
+      <p class="mt-5 text-xl leading-relaxed">{vision}</p>
+    </div>
+    <p class="border-l-[6px] border-gold pl-5 font-display text-xl leading-snug font-bold [font-stretch:90%] md:col-span-2 md:text-2xl">
+      Somos un movimiento apartidario: no pertenecemos a ningún partido político. Nos une ser usuarias y usuarios del
+      Metropolitano.
+    </p>
+  </section>
+
+  <section class="on-dark grain bg-olive text-cream" aria-labelledby="consensos-titulo">
+    <div class="container-pa grid gap-12 py-16 md:py-24 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <p class="kicker text-gold">Primera reunión · 6 de diciembre de 2026</p>
+        <h2 id="consensos-titulo" class="h-section mt-3 text-[2.75rem] md:text-[4rem]">Nuestros consensos</h2>
+        <p class="mt-6 max-w-[30rem] text-lg text-cream-soft">
+          En nuestra primera reunión acordamos cinco consensos. Son nuestra hoja de ruta.
+        </p>
+      </div>
+      <ol class="route lg:col-span-7" role="list">
+        {consensos.map((texto) => <li class="text-lg leading-relaxed md:text-xl">{texto}</li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="container-pa py-16 md:py-24" aria-labelledby="exigimos-titulo">
+    <p class="kicker text-ink-soft">Nuestras demandas</p>
+    <h2 id="exigimos-titulo" class="h-section mt-2 text-[2.75rem] md:text-[4rem]">Qué exigimos</h2>
+    <ul class="mt-12 grid gap-px overflow-hidden rounded-sm border border-line bg-line sm:grid-cols-2 lg:grid-cols-3" role="list">
+      {
+        exigencias.map((item, index) => (
+          <li class="bg-cream p-7 md:p-8">
+            <p class="font-display text-sm font-black text-ink-soft tabular-nums" aria-hidden="true">
+              {String(index + 1).padStart(2, '0')}
+            </p>
+            <h3 class="mt-3 font-display text-[1.5rem] leading-tight font-extrabold [font-stretch:85%]">{item.titulo}</h3>
+            <p class="mt-3 text-ink-soft">{item.texto}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <CtaBand
+    text="En nuestro canal de WhatsApp publicamos alertas, convocatorias y avances. Está abierto a todas las personas usuarias del Metropolitano."
+  />
+</BaseLayout>

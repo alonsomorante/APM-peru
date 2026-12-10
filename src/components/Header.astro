@@ -1,0 +1,48 @@
+---
+import { SITE } from '../config';
+import { ariaCurrent } from '../lib/utils';
+import BrandName from './BrandName.astro';
+import Icon from './Icon.astro';
+import MobileMenu from './MobileMenu.astro';
+
+const pathname = Astro.url.pathname;
+---
+
+<header class="on-dark sticky top-0 z-50 bg-olive text-cream shadow-[0_1px_0_0_var(--brand-line-dark)]">
+  <div class="hazard h-1.5" aria-hidden="true"></div>
+  <div class="container-pa flex flex-wrap items-center gap-x-2 gap-y-1 py-2.5 sm:gap-x-3 md:flex-nowrap md:gap-x-5 md:py-3">
+    <a href="/" class="mr-auto flex items-center gap-2.5 rounded-sm text-cream no-underline">
+      <span
+        class="grid h-9 min-w-9 shrink-0 place-items-center rounded-md bg-gold px-1.5 font-display text-[0.95rem] font-black tracking-[0.02em] text-ink [font-stretch:70%] md:h-10 md:text-[1.05rem]"
+        aria-hidden="true">{SITE.shortName}</span
+      >
+      <!-- Hasta pantallas grandes, el nombre se apila palabra por palabra. -->
+      <span
+        class="font-display text-[0.8125rem] leading-[0.95] font-extrabold tracking-[0.04em] uppercase [font-stretch:75%] lg:text-[1.05rem]"
+      >
+        <BrandName wordClass="block lg:inline" />
+      </span>
+    </a>
+
+    <nav class="primary-nav hidden md:block" aria-label="Principal">
+      <ul class="flex flex-wrap items-center md:flex-nowrap" role="list">
+        {
+          SITE.nav.map((item) => (
+            <li>
+              <a class="nav-link" href={item.href} aria-current={ariaCurrent(pathname, item.href)}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <a class="btn btn-primary btn-sm max-sm:px-3" href={SITE.whatsappUrl}>
+      <Icon name="chat" class="hidden sm:block" />
+      <span>Únete<span class="sr-only lg:not-sr-only"> al WhatsApp</span></span>
+    </a>
+
+    <MobileMenu />
+  </div>
+</header>
